@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty-Nine BD &#x2014; 29 Card Game Scorekeeper</title>
+<meta name="description" content="Offline bilingual Twenty-Nine (29) card game scorekeeper, point counter and Bangladesh rules. No account, no network.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1 data-i18n="appTitle">Twenty-Nine</h1>
+      <p class="subtitle" data-i18n="appSubtitle">29 card game &#x2014; scorekeeper, point counter &amp; Bangladesh rules</p>
+    </div>
+    <button id="langBtn" type="button" class="lang-btn">&#x9ac;&#x9be;&#x982;&#x9b2;&#x9be;</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="scoreboard" aria-label="Match score">
+    <div class="team-box">
+      <span class="team-name" id="nameA">Team A</span>
+      <span class="team-score" id="scoreA">+0</span>
+    </div>
+    <div class="score-mid">
+      <span id="targetLine">Match target: 6</span>
+    </div>
+    <div class="team-box">
+      <span class="team-name" id="nameB">Team B</span>
+      <span class="team-score" id="scoreB">+0</span>
+    </div>
+  </section>
+  <div id="winnerBanner" class="winner-banner" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button id="tabbtn-score" type="button" role="tab" aria-selected="true" class="tab-btn active" data-i18n="tabScore">Scorekeeper</button>
+    <button id="tabbtn-counter" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tabCounter">Point Counter</button>
+    <button id="tabbtn-rules" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tabRules">Rules</button>
+  </nav>
+
+  <!-- ============ SCOREKEEPER ============ -->
+  <section id="tab-score" class="tab-panel">
+    <div class="card">
+      <h2 data-i18n="settingsTitle">Match settings</h2>
+      <p id="settingsLockedNote" class="note" data-i18n="settingsLocked" hidden>Settings are locked while a match is in progress. Start a new match to change them.</p>
+      <div class="form-grid">
+        <label><span data-i18n="teamNameA">Team 1 name</span>
+          <input id="teamNameA" type="text" maxlength="40" value="Team A"></label>
+        <label><span data-i18n="teamNameB">Team 2 name</span>
+          <input id="teamNameB" type="text" maxlength="40" value="Team B"></label>
+        <label><span data-i18n="targetLabel">Match target</span>
+          <input id="matchTarget" type="number" min="3" max="10" step="1" value="6">
+          <small data-i18n="targetNote">First team to reach this many game points wins; falling to minus this many loses.</small></label>
+        <label><span data-i18n="minBidLabel">Minimum bid</span>
+          <select id="minBid">
+            <option value="16" selected>16 &#x2014; Bangladesh rules</option>
+            <option value="15">15 &#x2014; other tables</option>
+          </select>
+          <small data-i18n="minBidNote">Bangladesh rules open at 16. Some tables open at 15.</small></label>
+      </div>
+      <label class="check-row"><input id="lastTrick" type="checkbox">
+        <span data-i18n="lastTrickLabel">Last-trick point (+1, total 29)</span></label>
+      <small class="note" data-i18n="lastTrickNote">Off: the deck is worth 28. On: winning the last trick adds 1 point, total 29.</small>
+      <div class="row">
+        <button id="saveSettings" type="button" class="btn primary" data-i18n="saveSettings">Save settings</button>
+        <span id="settingsMsg" class="msg" role="status"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="addHandTitle">Record a hand</h2>
+      <div class="form-grid">
+        <label><span data-i18n="bidderLabel">Bidding team (caller)</span>
+          <select id="bidderSel"></select></label>
+        <label><span data-i18n="callLabel">Call (bid)</span>
+          <input id="callInput" type="number" min="16" max="28" step="1" value="16">
+          <small data-i18n="callHint">16 to 28 card points promised.</small></label>
+        <fieldset class="stake-field">
+          <legend data-i18n="stakeLabel">Stake</legend>
+          <label class="radio-row"><input type="radio" name="stake" value="1" checked> <span data-i18n="stakeNormal">Normal (1)</span></label>
+          <label class="radio-row"><input type="radio" name="stake" value="2"> <span data-i18n="stakeDouble">Double (2)</span></label>
+          <label class="radio-row"><input type="radio" name="stake" value="4"> <span data-i18n="stakeRedouble">Redouble (4)</span></label>
+          <label class="radio-row"><input type="radio" name="stake" value="6"> <span data-i18n="stakeSet">Set (6)</span></label>
+        </fieldset>
+        <label><span data-i18n="pairLabel">Pair shown (K+Q of trumps)</span>
+          <select id="pairSel">
+            <option value="none" selected data-i18n="pairNone">No Pair</option>
+            <option value="caller" data-i18n="pairCaller">Caller's Pair</option>
+            <option value="opp" data-i18n="pairOpp">Opponents' Pair</option>
+          </select>
+          <small data-i18n="pairNoteCaller">Caller's Pair on a call of 19+ lowers the target by 4 (never below 16).</small></label>
+        <div id="bidderPtsRow">
+          <label><span data-i18n="bidderPtsLabel">Card points won by the bidding team</span>
+            <input id="bidderPts" type="number" min="0" max="28" step="1" placeholder="0&#x2013;28"></label>
+        </div>
+        <div>
+          <label class="check-row"><input id="singleCheck" type="checkbox">
+            <span data-i18n="singleLabel">Single hand (one player alone)</span></label>
+          <label class="check-row" id="singleWonRow" style="display:none"><input id="singleWonCheck" type="checkbox">
+            <span data-i18n="singleWonLabel">The single-hand player won all 8 tricks</span></label>
+        </div>
+      </div>
+      <p id="handHint" class="hint" role="status"></p>
+      <div class="row">
+        <button id="addHandBtn" type="button" class="btn primary" data-i18n="addHandBtn">Add hand</button>
+        <span id="handMsg" class="msg" role="status"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="handsTitle">Hands</h2>
+      <p id="noHands" class="note" data-i18n="noHands">No hands yet. Record the first hand above.</p>
+      <div class="table-wrap">
+        <table id="handsTable" class="data-table" hidden>
+          <thead>
+            <tr>
+              <th data-i18n="colHand">#</th>
+              <th data-i18n="colBidder">Bidder</th>
+              <th data-i18n="colCall">Call</th>
+              <th data-i18n="colTarget">Target</th>
+              <th data-i18n="colPoints">Points</th>
+              <th data-i18n="colResult">Result</th>
+              <th data-i18n="colDelta">Game pts</th>
+              <th data-i18n="colScore">Score</th>
+            </tr>
+          </thead>
+          <tbody id="handsBody"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button id="undoBtn" type="button" class="btn" data-i18n="undoBtn">Undo last hand</button>
+        <button id="newMatchBtn" type="button" class="btn danger" data-i18n="newMatchBtn">New match</button>
+      </div>
+      <div id="confirmBox" class="confirm-box" hidden>
+        <p id="confirmText"></p>
+        <div class="row">
+          <button id="confirmYes" type="button" class="btn danger" data-i18n="confirmBtn">Confirm</button>
+          <button id="confirmNo" type="button" class="btn" data-i18n="cancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="statsTitle">Match stats</h2>
+      <dl class="stats">
+        <div><dt data-i18n="handsPlayed">Hands played</dt><dd id="statHands">0</dd></div>
+        <div><dt data-i18n="callsMade">Calls made</dt><dd id="statMade">0</dd></div>
+        <div><dt data-i18n="callsMissed">Calls missed</dt><dd id="statMissed">0</dd></div>
+        <div><dt data-i18n="doublesUsed">Doubles / Redoubles / Sets</dt><dd id="statStakes">0 / 0 / 0</dd></div>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="dataTitle">My data</h2>
+      <div class="row">
+        <button id="exportBtn" type="button" class="btn" data-i18n="exportBtn">Export JSON</button>
+        <button id="importBtn" type="button" class="btn" data-i18n="importBtn">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <button id="eraseBtn" type="button" class="btn danger" data-i18n="eraseBtn">Erase all data</button>
+      </div>
+      <div id="eraseBox" class="confirm-box" hidden>
+        <p data-i18n="eraseHint">Type DELETE to erase the match, hands and settings.</p>
+        <div class="row">
+          <input id="eraseInput" type="text" placeholder="DELETE" autocomplete="off">
+          <button id="eraseConfirm" type="button" class="btn danger" data-i18n="confirmBtn">Confirm</button>
+          <button id="eraseCancelBtn" type="button" class="btn" data-i18n="cancelBtn">Cancel</button>
+        </div>
+      </div>
+      <p id="dataMsg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ POINT COUNTER ============ -->
+  <section id="tab-counter" class="tab-panel" hidden>
+    <div class="card">
+      <h2 data-i18n="counterTitle">Count the points in a hand</h2>
+      <p class="note" data-i18n="counterHint">Tap the cards your team won. The counter adds J=3, 9=2, A=1, 10=1.</p>
+      <div id="counterGrid" class="counter-grid"></div>
+      <p id="counterSummary" class="counter-total" role="status"></p>
+      <p id="counterRemaining" class="counter-total" role="status"></p>
+      <div class="row">
+        <button id="clearCounterBtn" type="button" class="btn" data-i18n="clearCounterBtn">Clear selection</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="bidHelperTitle">Bid helper</h2>
+      <p class="note" data-i18n="bidHelperHint">Enter a call to see the target and what each side needs.</p>
+      <div class="form-grid">
+        <label><span data-i18n="helperCallLabel">Call</span>
+          <input id="helperCall" type="number" min="15" max="28" step="1" value="18"></label>
+        <label><span data-i18n="helperPairLabel">Pair</span>
+          <select id="helperPair">
+            <option value="none" selected data-i18n="pairNone">No Pair</option>
+            <option value="caller" data-i18n="pairCaller">Caller's Pair</option>
+            <option value="opp" data-i18n="pairOpp">Opponents' Pair</option>
+          </select></label>
+      </div>
+      <p id="helperOut" class="hint" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section id="tab-rules" class="tab-panel" hidden>
+    <div class="card">
+      <h2 data-i18n="rulesTitle">How to play Twenty-Nine &#x2014; Bangladesh rules</h2>
+      <div id="rulesWrap"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <p data-i18n="footerNote">Offline scorekeeper. No account, no network. Rules follow the Bangladesh rule set; house rules vary &#x2014; agree before you play.</p>
+    <p class="sources" data-i18n="sourcesNote">Sources: 29.sadid.dev/rules (Bangladesh rules), theludarium.com, dealahand.com, worldofcardgames.com. Checked 9 Dec 2026.</p>
+  </footer>
+</main>
+
+<script src="js/logic.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
