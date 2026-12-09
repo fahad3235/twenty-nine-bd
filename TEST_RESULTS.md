@@ -1,4 +1,4 @@
-# TEST_RESULTS.md — twenty-nine-bd (run #585, 9 Dec 2026, 17:00 slot)
+# TEST_RESULTS.md — twenty-nine-bd (run #587, 9 Dec 2026, 17:00 slot)
 
 ## Unit tests — 76/76 PASS
 `node tests/test.mjs` (scoring engine, `js/logic.js`):

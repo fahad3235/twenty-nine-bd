@@ -80,4 +80,4 @@ Results (9 Dec 2026): **76/76 unit tests** and **38/38 smoke checks at 1280px an
 
 ## Status
 
-Built 9 Dec 2026 (MUSE Project Factory run #585). Published and verified: public repo + live GitHub Pages site.
+Built 9 Dec 2026 (MUSE Project Factory run #587). Published and verified: public repo + live GitHub Pages site.
